@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>LAP Community</title>
+  <style>
+    body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#111;color:#eee}
+    nav{background:#1a1a1a;padding:10px 20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    nav a{color:#eee;text-decoration:none;padding:8px 14px;border-radius:8px;transition:.3s;cursor:pointer}
+    nav a:hover{background:#333}
+    nav a.btn{background:#e74c3c;color:#fff;font-weight:bold}
+    section{display:none;padding:20px;min-height:80vh;text-align:center}
+    section.active{display:block}
+    h1{color:#f1c40f;margin-bottom:20px}
+    .card{background:#222;padding:15px;margin:10px auto;border-radius:10px;max-width:700px;text-align:right}
+    .btn.primary{display:inline-block;background:#3498db;color:#fff;padding:8px 14px;margin:5px 0;border-radius:8px;text-decoration:none}
+    iframe.yt{width:100%;max-width:700px;height:400px;border:none;border-radius:10px;margin:10px 0}
+    code{background:#333;padding:3px 6px;border-radius:4px;color:#2ecc71}
+    #adminPanel{background:#222;padding:20px;margin:20px auto;max-width:600px;border-radius:10px;text-align:right}
+    input,textarea{width:100%;padding:8px;margin:6px 0;border-radius:6px;border:none}
+    button{padding:8px 14px;background:#3498db;border:none;color:#fff;border-radius:6px;cursor:pointer;margin-top:5px}
+    img.postImg{max-width:100%;margin-top:10px;border-radius:8px}
+    @media(max-width:768px){iframe.yt{height:220px}}
+  </style>
+</head>
+<body>
+
+  <!-- شريط التنقل -->
+  <nav id="navbar">
+    <a onclick="showSection('home')">الرئيسية</a>
+    <a onclick="showSection('news')">الأخبار</a>
+    <a onclick="showSection('videos')">المقاطع</a>
+    <a onclick="showSection('downloads')">التحميل</a>
+    <a onclick="showSection('server')">الخادم</a>
+    <a class="btn" onclick="showSection('contact')">تواصل</a>
+    <a onclick="showSection('admin')">👑 أدمن</a>
+  </nav>
+
+  <!-- الرئيسية -->
+  <section id="home" class="active">
+    <h1>🏠 الرئيسية</h1>
+    <div id="homeContent">أهلاً بك في مجتمع <b>LAP</b>! هنا تلاقي كل ما تحتاجه عن السيرفر، الأخبار، المقاطع وروابط التحميل.</div>
+  </section>
+
+  <!-- الأخبار -->
+  <section id="news">
+    <h1>📰 الأخبار</h1>
+    <div id="newsList"></div>
+  </section>
+
+  <!-- المقاطع -->
+  <section id="videos">
+    <h1>▶️ المقاطع</h1>
+    <div id="videosList"></div>
+  </section>
+
+  <!-- التحميل -->
+  <section id="downloads">
+    <h1>⬇️ روابط التحميل</h1>
+    <div id="downloadLinks"></div>
+  </section>
+
+  <!-- الخادم -->
+  <section id="server">
+    <h1>🎮 الخادم</h1>
+    <p>IP: <code id="serverIp">mc.lap-community.xyz</code></p>
+    <p>Port: <code id="serverPort">19132</code></p>
+  </section>
+
+  <!-- تواصل -->
+  <section id="contact">
+    <h1>📬 تواصل معنا</h1>
+    <div id="contactInfo">
+      🌐 ديسكورد: <a href="https://discord.gg/ax42f6Qb" target="_blank">discord.gg/ax42f6Qb</a>
+    </div>
+  </section>
+
+  <!-- لوحة الأدمن -->
+  <section id="admin">
+    <h1>👑 لوحة تحكم الأدمن</h1>
+    <div id="loginForm">
+      <p>أدخل اسم الأدمن:</p>
+      <input type="text" id="adminName" placeholder="اسمك">
+      <button onclick="loginAdmin()">دخول</button>
+    </div>
+
+    <div id="adminPanel" style="display:none;">
+      <h3>✍️ إضافة خبر</h3>
+      <textarea id="newsInput" placeholder="اكتب الخبر أو رابط أو صورة"></textarea>
+      <button onclick="addNews()">إضافة</button>
+
+      <h3>🎞️ إضافة فيديو</h3>
+      <input type="text" id="videoInput" placeholder="رابط يوتيوب">
+      <button onclick="addVideo()">إضافة</button>
+      <button onclick="clearVideos()">حذف الكل</button>
+
+      <h3>🌐 تعديل IP وبورت السيرفر</h3>
+      <input type="text" id="serverIpInput" placeholder="IP جديد">
+      <input type="text" id="serverPortInput" placeholder="Port جديد">
+      <button onclick="updateServer()">تحديث</button>
+
+      <h3>⬇️ إضافة رابط تحميل</h3>
+      <input type="text" id="linkName" placeholder="اسم الرابط">
+      <input type="text" id="linkUrl" placeholder="الرابط">
+      <button onclick="addDownload()">إضافة</button>
+
+      <h3>📬 تعديل تواصل</h3>
+      <textarea id="contactInput" placeholder="اكتب بيانات التواصل (نص/رابط/صورة)"></textarea>
+      <button onclick="updateContact()">تحديث</button>
+
+      <h3>🏠 تعديل الرئيسية</h3>
+      <textarea id="homeInput" placeholder="اكتب محتوى الصفحة الرئيسية"></textarea>
+      <button onclick="updateHome()">تحديث</button>
+
+      <h3>➕ إضافة صفحة جديدة</h3>
+      <input type="text" id="pageName" placeholder="اسم الصفحة">
+      <textarea id="pageContent" placeholder="محتوى الصفحة (نص/رابط/صورة)"></textarea>
+      <button onclick="addPage()">إضافة صفحة</button>
+    </div>
+  </section>
+
+  <script>
+    const ADMINS=["mechaoui","lap","marouane"];
+
+    function showSection(id){
+      document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if(id==="news")loadNews();
+      if(id==="downloads")loadDownloads();
+      if(id==="videos")loadVideos();
+      if(id==="contact")loadContact();
+      if(id==="home")loadHome();
+      if(id.startsWith("page_"))loadDynamicPages();
+    }
+
+    // معالجة النصوص: صور + روابط
+    function parseContent(txt){
+      if(!txt) return "";
+      let words=txt.split(/\s+/);
+      return words.map(w=>{
+        if(w.match(/\.(jpeg|jpg|png|gif|webp)$/i)) return `<img src="${w}" class="postImg">`;
+        if(w.startsWith("http://")||w.startsWith("https://")) return `<a href="${w}" target="_blank">${w}</a>`;
+        return w;
+      }).join(" ");
+    }
+
+    // الأخبار
+    function addNews(){
+      let t=document.getElementById("newsInput").value;
+      if(!t)return;
+      let arr=JSON.parse(localStorage.getItem("news")||"[]");
+      arr.push(t);
+      localStorage.setItem("news",JSON.stringify(arr));
+      document.getElementById("newsInput").value="";
+      loadNews();
+    }
+    function loadNews(){
+      let arr=JSON.parse(localStorage.getItem("news")||"[]");
+      let html="";
+      arr.forEach(n=>html+=`<div class="card">${parseContent(n)}</div>`);
+      document.getElementById("newsList").innerHTML=html||"<p>لا توجد أخبار بعد.</p>";
+    }
+
+    // فيديوهات
+    function getYoutubeId(url){
+      let m=url.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
+      return m?m[1]:null;
+    }
+    function addVideo(){
+      let url=document.getElementById("videoInput").value;
+      let id=getYoutubeId(url);
+      if(!id)return alert("رابط غير صالح");
+      let vids=JSON.parse(localStorage.getItem("videos")||"[]");
+      vids.push(id);
+      localStorage.setItem("videos",JSON.stringify(vids));
+      document.getElementById("videoInput").value="";
+      loadVideos();
+    }
+    function loadVideos(){
+      let vids=JSON.parse(localStorage.getItem("videos")||"[]");
+      let html="";
+      vids.forEach(v=>html+=`<iframe class="yt" src="https://www.youtube.com/embed/${v}" allowfullscreen></iframe>`);
+      document.getElementById("videosList").innerHTML=html||"<p>لا توجد فيديوهات بعد.</p>";
+    }
+    function clearVideos(){localStorage.removeItem("videos");loadVideos();}
+
+    // الخادم
+    function updateServer(){
+      let ip=document.getElementById("serverIpInput").value;
+      let port=document.getElementById("serverPortInput").value;
+      if(ip)localStorage.setItem("serverIp",ip);
+      if(port)localStorage.setItem("serverPort",port);
+      loadServer();
+    }
+    function loadServer(){
+      let ip=localStorage.getItem("serverIp");
+      let port=localStorage.getItem("serverPort");
+      if(ip)document.getElementById("serverIp").textContent=ip;
+      if(port)document.getElementById("serverPort").textContent=port;
+    }
+
+    // روابط التحميل
+    function addDownload(){
+      let name=document.getElementById("linkName").value;
+      let url=document.getElementById("linkUrl").value;
+      if(!name||!url)return;
+      let arr=JSON.parse(localStorage.getItem("downloads")||"[]");
+      arr.push({name,url});
+      localStorage.setItem("downloads",JSON.stringify(arr));
+      document.getElementById("linkName").value="";
+      document.getElementById("linkUrl").value="";
+      loadDownloads();
+    }
+    function loadDownloads(){
+      let arr=JSON.parse(localStorage.getItem("downloads")||"[]");
+      let html="";
+      arr.forEach(l=>html+=`<a class="btn primary" href="${l.url}" target="_blank">${l.name}</a><br>`);
+      document.getElementById("downloadLinks").innerHTML=html||"<p>لا توجد روابط بعد.</p>";
+    }
+
+    // تواصل
+    function updateContact(){
+      let t=document.getElementById("contactInput").value;
+      if(t)localStorage.setItem("contactInfo",t);
+      loadContact();
+    }
+    function loadContact(){
+      let c=localStorage.getItem("contactInfo");
+      if(c)document.getElementById("contactInfo").innerHTML=parseContent(c);
+    }
+
+    // الرئيسية
+    function updateHome(){
+      let t=document.getElementById("homeInput").value;
+      if(t)localStorage.setItem("homeContent",t);
+      loadHome();
+    }
+    function loadHome(){
+      let h=localStorage.getItem("homeContent");
+      if(h)document.getElementById("homeContent").innerHTML=parseContent(h);
+    }
+
+    // صفحات إضافية
+    function addPage(){
+      let n=document.getElementById("pageName").value.trim();
+      let c=document.getElementById("pageContent").value;
+      if(!n||!c)return;
+      let arr=JSON.parse(localStorage.getItem("pages")||"[]");
+      arr.push({name:n,content:c});
+      localStorage.setItem("pages",JSON.stringify(arr));
+      document.getElementById("pageName").value="";
+      document.getElementById("pageContent").value="";
+      loadDynamicPages();
+    }
+    function loadDynamicPages(){
+      let arr=JSON.parse(localStorage.getItem("pages")||"[]");
+      let nav=document.getElementById("navbar");
+      // حذف قديم
+      document.querySelectorAll(".dynLink").forEach(e=>e.remove());
+      arr.forEach((p,i)=>{
+        let a=document.createElement("a");
+        a.classList.add("dynLink");
+        a.textContent=p.name;
+        a.onclick=()=>showSection("page_"+i);
+        nav.insertBefore(a,nav.lastElementChild);
+        // لو ما في سيكشن له، نضيفه
+        if(!document.getElementById("page_"+i)){
+          let s=document.createElement("section");
+          s.id="page_"+i;
+          s.innerHTML=`<h1>${p.name}</h1><div>${parseContent(p.content)}</div>`;
+          document.body.appendChild(s);
+        }else{
+          document.getElementById("page_"+i).innerHTML=`<h1>${p.name}</h1><div>${parseContent(p.content)}</div>`;
+        }
+      });
+    }
+
+    // الأدمن
+    function loginAdmin(){
+      let name=document.getElementById("adminName").value.toLowerCase();
+      if(ADMINS.includes(name)){
+        document.getElementById("loginForm").style.display="none";
+        document.getElementById("adminPanel").style.display="block";
+      }else alert("❌ اسم غير صحيح");
+    }
+
+    // تحميل مبدئي
+    loadNews();loadDownloads();loadServer();loadContact();loadVideos();loadHome();loadDynamicPages();
+  </script>
+
+</body>
+</html>
